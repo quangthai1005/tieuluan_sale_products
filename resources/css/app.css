@@ -1,0 +1,51 @@
+@tailwind base;
+
+@tailwind components;
+
+@tailwind utilities;
+
+/*tailwind components */
+@layer components {
+    .btn-primary {
+      @apply text-blue-700 bg-blue-100 hover:bg-blue-200 focus:ring-blue-500;
+    }
+    
+    .btn-warning { 
+        @apply text-yellow-700 bg-yellow-100 hover:bg-yellow-200 focus:ring-yellow-500;
+    }
+
+    .btn-danger {
+        @apply text-red-700 bg-red-100 hover:bg-red-200 focus:ring-red-500;
+    }
+
+    .btn-success {
+        @apply text-green-700 bg-green-100 hover:bg-green-200 focus:ring-green-500;
+    }
+
+    .btn-success {
+        @apply text-green-700 bg-green-100 hover:bg-green-200 focus:ring-green-500;
+    }
+
+  }
+  
+/* width */
+::-webkit-scrollbar {
+    width: 10px;
+	-webkit-box-shadow: inset 0 0 6px rgba(0,0,0,0.3);
+	border-radius: 10px;
+}
+
+/* Track */
+::-webkit-scrollbar-track {
+    background: #f1f1f1;
+}
+
+/* Handle */
+::-webkit-scrollbar-thumb {
+    background: #888;
+}
+
+/* Handle on hover */
+::-webkit-scrollbar-thumb:hover {
+    background: #555;
+}
