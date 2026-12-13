@@ -221,13 +221,24 @@ const submit = () => {
                                 <input
                                     v-model="form.payment_method"
                                     type="radio"
-                                    value="bank"
+                                    value="vnpay"
                                     class="text-indigo-600 focus:ring-indigo-500"
                                 />
                                 <span class="flex items-center gap-2 text-sm text-slate-700">
-                                    <i class="fas fa-building-columns text-indigo-600"></i> Chuyển khoản ngân hàng
+                                    <i class="fas fa-building-columns text-indigo-600"></i> Chuyển khoản / Thanh toán qua VNPay
                                 </span>
                             </label>
+                        </div>
+
+                        <div
+                            v-if="form.payment_method === 'vnpay'"
+                            class="mt-4 flex items-start gap-2 rounded-lg bg-indigo-50 border border-indigo-100 p-3 text-xs text-indigo-700"
+                        >
+                            <i class="fas fa-circle-info mt-0.5"></i>
+                            <span>
+                                Sau khi bấm <b>Đặt hàng</b>, bạn sẽ được chuyển đến cổng thanh toán
+                                <b>VNPay</b> để hoàn tất giao dịch (thẻ ATM, thẻ quốc tế, QR...).
+                            </span>
                         </div>
 
                         <div class="mt-4">
@@ -282,7 +293,8 @@ const submit = () => {
                             class="mt-5 w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-lg bg-indigo-600 text-white font-semibold hover:bg-indigo-700 disabled:opacity-60"
                             :disabled="form.processing"
                         >
-                            <i class="fas fa-check"></i> Đặt hàng
+                            <i :class="form.payment_method === 'vnpay' ? 'fas fa-credit-card' : 'fas fa-check'"></i>
+                            {{ form.payment_method === "vnpay" ? "Thanh toán qua VNPay" : "Đặt hàng" }}
                         </button>
 
                         <Link

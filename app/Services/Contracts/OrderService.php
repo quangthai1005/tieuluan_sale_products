@@ -93,4 +93,28 @@ class OrderService extends BaseService implements OrderServiceInterface
     {
         return Order::with(['details', 'province', 'district', 'ward'])->findOrFail($id);
     }
+
+    public function findByCode(string $orderCode)
+    {
+        return Order::where('order_code', $orderCode)->first();
+    }
+
+    public function updatePaymentStatus(int $orderId, string $paymentStatus, ?string $transactionNo = null)
+    {
+        $order = Order::findOrFail($orderId);
+
+        $order->payment_status = $paymentStatus;
+
+        if ($transactionNo) {
+            $order->payment_transaction_no = $transactionNo;
+        }
+
+        if ($paymentStatus === 'paid') {
+            $order->paid_at = now();
+        }
+
+        $order->save();
+
+        return $order;
+    }
 }

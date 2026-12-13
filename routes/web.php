@@ -13,6 +13,7 @@ use App\Http\Controllers\Shop\CartController;
 use App\Http\Controllers\Shop\CheckoutController;
 use App\Http\Controllers\Shop\HomeController;
 use App\Http\Controllers\Shop\OrderController;
+use App\Http\Controllers\Shop\PaymentController;
 use App\Http\Controllers\Shop\ProductController;
 use Illuminate\Support\Facades\Route;
 
@@ -27,6 +28,17 @@ Route::get('/', [HomeController::class, 'index'])->name('home');
 Route::controller(ProductController::class)->group(function () {
     Route::get('/products', 'index')->name('products.index');
     Route::get('/products/{slug}', 'show')->name('products.show');
+});
+
+/*
+|--------------------------------------------------------------------------
+| Thanh toán VNPay (VNPay gọi trực tiếp, không qua middleware auth)
+|--------------------------------------------------------------------------
+*/
+
+Route::controller(PaymentController::class)->prefix('payment/vnpay')->name('payment.vnpay.')->group(function () {
+    Route::get('/return', 'vnpayReturn')->name('return');
+    Route::get('/ipn', 'vnpayIpn')->name('ipn');
 });
 
 /*

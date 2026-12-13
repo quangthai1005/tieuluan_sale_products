@@ -27,9 +27,19 @@ const statusInfo = (status) => statusMap[status] || { label: status, class: "bg-
 
 const paymentLabel = (method) => {
     if (method === "cod") return "Thanh toán khi nhận hàng (COD)";
+    if (method === "vnpay") return "Thanh toán qua VNPay";
     if (method === "bank") return "Chuyển khoản ngân hàng";
     return method || "Chưa xác định";
 };
+
+const paymentStatusMap = {
+    paid: { label: "Đã thanh toán", class: "bg-emerald-100 text-emerald-700", icon: "fa-circle-check" },
+    unpaid: { label: "Chưa thanh toán", class: "bg-amber-100 text-amber-700", icon: "fa-clock" },
+    failed: { label: "Thanh toán thất bại", class: "bg-rose-100 text-rose-700", icon: "fa-circle-xmark" },
+};
+
+// Đơn cũ có thể chưa có payment_status -> mặc định là "Chưa thanh toán"
+const paymentStatusInfo = (status) => paymentStatusMap[status] || paymentStatusMap.unpaid;
 
 const fullAddress = computed(() => {
     const parts = [order.value.billing_address, order.value.ward?.name, order.value.district?.name, order.value.province?.name];
@@ -54,9 +64,18 @@ const fullAddress = computed(() => {
                         <i class="fas fa-clock mr-1"></i> Đặt ngày {{ formatDate(order.created_at) }}
                     </p>
                 </div>
-                <span class="px-3 py-1 rounded-full text-sm font-semibold w-fit" :class="statusInfo(order.status).class">
-                    {{ statusInfo(order.status).label }}
-                </span>
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-3 py-1 rounded-full text-sm font-semibold w-fit" :class="statusInfo(order.status).class">
+                        {{ statusInfo(order.status).label }}
+                    </span>
+                    <span
+                        class="px-3 py-1 rounded-full text-sm font-semibold w-fit inline-flex items-center gap-1.5"
+                        :class="paymentStatusInfo(order.payment_status).class"
+                    >
+                        <i class="fas" :class="paymentStatusInfo(order.payment_status).icon"></i>
+                        {{ paymentStatusInfo(order.payment_status).label }}
+                    </span>
+                </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6 mt-6">
@@ -109,9 +128,35 @@ const fullAddress = computed(() => {
                 <aside class="lg:col-span-1">
                     <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6 lg:sticky lg:top-20">
                         <h2 class="font-bold text-slate-800 mb-4">Thanh toán</h2>
-                        <p class="text-sm text-slate-600 mb-4">
-                            <i class="fas fa-wallet text-indigo-600 mr-2"></i>{{ paymentLabel(order.payment_method) }}
-                        </p>
+
+                        <div class="space-y-3 text-sm">
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="text-slate-400">Hình thức</span>
+                                <span class="text-right font-medium text-slate-700">
+                                    <i class="fas fa-wallet text-indigo-600 mr-1"></i>{{ paymentLabel(order.payment_method) }}
+                                </span>
+                            </div>
+                            <div class="flex items-start justify-between gap-3">
+                                <span class="text-slate-400">Trạng thái</span>
+                                <span
+                                    class="px-2.5 py-0.5 rounded-full text-xs font-semibold inline-flex items-center gap-1"
+                                    :class="paymentStatusInfo(order.payment_status).class"
+                                >
+                                    <i class="fas" :class="paymentStatusInfo(order.payment_status).icon"></i>
+                                    {{ paymentStatusInfo(order.payment_status).label }}
+                                </span>
+                            </div>
+                            <div v-if="order.paid_at" class="flex items-start justify-between gap-3">
+                                <span class="text-slate-400">Thời gian TT</span>
+                                <span class="text-right font-medium text-slate-700">{{ formatDate(order.paid_at) }}</span>
+                            </div>
+                            <div v-if="order.payment_transaction_no" class="flex items-start justify-between gap-3">
+                                <span class="text-slate-400">Mã giao dịch</span>
+                                <span class="text-right font-medium text-slate-700 break-all">{{ order.payment_transaction_no }}</span>
+                            </div>
+                        </div>
+
+                        <div class="border-t border-slate-100 my-4"></div>
 
                         <div class="space-y-2 text-sm">
                             <div class="flex justify-between text-slate-600">

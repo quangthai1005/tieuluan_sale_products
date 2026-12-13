@@ -23,6 +23,21 @@ const statusMap = {
 };
 
 const statusInfo = (status) => statusMap[status] || { label: status, class: "bg-slate-100 text-slate-700" };
+
+const paymentLabel = (method) => {
+    if (method === "cod") return "Thanh toán khi nhận hàng (COD)";
+    if (method === "vnpay") return "Thanh toán qua VNPay";
+    if (method === "bank") return "Chuyển khoản ngân hàng";
+    return method || "Chưa xác định";
+};
+
+const paymentStatusMap = {
+    paid: { label: "Đã thanh toán", class: "bg-emerald-100 text-emerald-700", icon: "fa-circle-check" },
+    unpaid: { label: "Chưa thanh toán", class: "bg-amber-100 text-amber-700", icon: "fa-clock" },
+    failed: { label: "Thanh toán thất bại", class: "bg-rose-100 text-rose-700", icon: "fa-circle-xmark" },
+};
+
+const paymentStatusInfo = (status) => paymentStatusMap[status] || paymentStatusMap.unpaid;
 </script>
 
 <template>
@@ -47,9 +62,19 @@ const statusInfo = (status) => statusMap[status] || { label: status, class: "bg-
                             >
                                 {{ statusInfo(order.status).label }}
                             </span>
+                            <span
+                                class="px-2.5 py-0.5 rounded-full text-xs font-semibold inline-flex items-center gap-1"
+                                :class="paymentStatusInfo(order.payment_status).class"
+                            >
+                                <i class="fas" :class="paymentStatusInfo(order.payment_status).icon"></i>
+                                {{ paymentStatusInfo(order.payment_status).label }}
+                            </span>
                         </div>
                         <p class="text-sm text-slate-400 mt-1">
                             <i class="fas fa-clock mr-1"></i> {{ formatDate(order.created_at) }}
+                        </p>
+                        <p class="text-sm text-slate-500 mt-0.5">
+                            <i class="fas fa-wallet text-indigo-500 mr-1"></i> {{ paymentLabel(order.payment_method) }}
                         </p>
                     </div>
 

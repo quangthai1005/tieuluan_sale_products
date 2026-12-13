@@ -80,6 +80,8 @@ use App\Services\UserServiceInterface;
 use App\Services\Contracts\UserService;
 use App\Services\VariantServiceInterface;
 use App\Services\Contracts\VariantService;
+use App\Services\VnpayServiceInterface;
+use App\Services\Contracts\VnpayService;
 use App\Services\WardServiceInterface;
 use App\Services\Contracts\WardService;
 use App\Services\WarehouseDetailServiceInterface;
@@ -153,6 +155,8 @@ class RepositoryServiceProvider extends ServiceProvider
 
         $this->app->bind(OrderDetailRepositoryInterface::class, OrderDetailRepository::class);
         $this->app->bind(OrderDetailServiceInterface::class, OrderDetailService::class);
+
+        $this->app->bind(VnpayServiceInterface::class, VnpayService::class);
 
         $this->app->bind(WarehouseRepositoryInterface::class, WarehouseRepository::class);
         $this->app->bind(WarehouseServiceInterface::class, WarehouseService::class);

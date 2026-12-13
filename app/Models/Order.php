@@ -21,6 +21,9 @@ class Order extends Model
         'billing_address',
         'billing_telephone',
         'payment_method',
+        'payment_status',
+        'payment_transaction_no',
+        'paid_at',
         'note',
         'shipping_fee',
         'total_amount',
@@ -31,6 +34,7 @@ class Order extends Model
     protected $casts = [
         'shipping_fee' => 'decimal:2',
         'total_amount' => 'decimal:2',
+        'paid_at' => 'datetime',
     ];
 
     public function user()
