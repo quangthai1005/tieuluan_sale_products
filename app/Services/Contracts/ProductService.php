@@ -81,7 +81,7 @@ class ProductService extends BaseService implements ProductServiceInterface
     public function findBySlug(string $slug)
     {
         return $this->repository->getBuilder()->newQuery()
-            ->with(['images', 'brand', 'category', 'variants', 'reviews.user'])
+            ->with(['images', 'brand', 'category', 'variants', 'reviews.customer'])
             ->where('slug', $slug)
             ->firstOrFail();
     }

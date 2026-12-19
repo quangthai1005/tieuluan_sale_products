@@ -2,6 +2,8 @@
 import { computed } from "vue";
 import { Link } from "@inertiajs/vue3";
 import ShopLayout from "@/Layouts/ShopLayout.vue";
+import { useCancelOrder } from "@/composables/useCancelOrder";
+import { useReorderOrder } from "@/composables/useReorderOrder";
 
 const props = defineProps({
     data: { type: Object, default: () => ({}) },
@@ -9,6 +11,12 @@ const props = defineProps({
 
 const order = computed(() => props.data.order || {});
 const details = computed(() => order.value.details || []);
+
+// Chỉ cho phép đánh giá khi đơn đã hoàn thành (đã giao thành công)
+const canReview = computed(() => order.value.status === "completed");
+
+const { cancelOrder, cancellingId } = useCancelOrder();
+const { reorderOrder, reorderingId } = useReorderOrder();
 
 const formatMoney = (v) =>
     new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v || 0);
@@ -75,6 +83,24 @@ const fullAddress = computed(() => {
                         <i class="fas" :class="paymentStatusInfo(order.payment_status).icon"></i>
                         {{ paymentStatusInfo(order.payment_status).label }}
                     </span>
+                    <button
+                        v-if="order.status === 'pending'"
+                        type="button"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-rose-500 text-rose-600 text-sm font-semibold hover:bg-rose-50 disabled:opacity-60"
+                        :disabled="cancellingId === order.id"
+                        @click="cancelOrder(order)"
+                    >
+                        <i class="fas fa-ban"></i> Huỷ đơn hàng
+                    </button>
+                    <button
+                        v-if="order.status === 'cancelled'"
+                        type="button"
+                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-emerald-600 text-emerald-700 text-sm font-semibold hover:bg-emerald-50 disabled:opacity-60"
+                        :disabled="reorderingId === order.id"
+                        @click="reorderOrder(order)"
+                    >
+                        <i class="fas fa-rotate-right"></i> Đặt lại đơn hàng
+                    </button>
                 </div>
             </div>
 
@@ -107,6 +133,7 @@ const fullAddress = computed(() => {
                                     <th class="text-center font-medium px-6 py-3">SL</th>
                                     <th class="text-right font-medium px-6 py-3">Đơn giá</th>
                                     <th class="text-right font-medium px-6 py-3">Thành tiền</th>
+                                    <th v-if="canReview" class="text-right font-medium px-6 py-3">Đánh giá</th>
                                 </tr>
                             </thead>
                             <tbody class="divide-y divide-slate-100">
@@ -116,6 +143,16 @@ const fullAddress = computed(() => {
                                     <td class="px-6 py-3 text-right text-slate-600">{{ formatMoney(detail.price) }}</td>
                                     <td class="px-6 py-3 text-right font-medium text-slate-800">
                                         {{ formatMoney(detail.total_price) }}
+                                    </td>
+                                    <td v-if="canReview" class="px-6 py-3 text-right">
+                                        <Link
+                                            v-if="detail.product?.slug"
+                                            :href="`${route('products.show', detail.product.slug)}#reviews`"
+                                            class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-amber-500 text-amber-600 text-xs font-semibold hover:bg-amber-50"
+                                        >
+                                            <i class="fas fa-star"></i> Đánh giá
+                                        </Link>
+                                        <span v-else class="text-xs text-slate-400">—</span>
                                     </td>
                                 </tr>
                             </tbody>

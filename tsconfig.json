@@ -9,6 +9,8 @@
         "experimentalDecorators": true,
         "esModuleInterop": true,
         "allowSyntheticDefaultImports": true,
+        "allowJs": true,
+        "noEmit": true,
         "sourceMap": true,
         "emitDecoratorMetadata": true,
         "lib": [
@@ -30,13 +32,14 @@
         "baseUrl": ".",
         "paths": {
             "@/*": [
-                "resources/*"
+                "resources/js/*"
             ]
         }
     },
     "include": [
-        "resources/scripts/**/*.ts",
-        "resources/scripts/**/*.d.ts",
-        "resources/scripts/**/*.vue"
+        "resources/js/**/*.js",
+        "resources/js/**/*.ts",
+        "resources/js/**/*.d.ts",
+        "resources/js/**/*.vue"
     ]
 }

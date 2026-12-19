@@ -18,29 +18,29 @@ class CartService extends BaseService implements CartServiceInterface
         $this->repository = $repository;
     }
 
-    public function getOrCreate(int $userId)
+    public function getOrCreate(int $customerId)
     {
-        $cart = $this->repository->findWhere([['user_id', '=', $userId]])->first();
+        $cart = $this->repository->findWhere([['customer_id', '=', $customerId]])->first();
 
         if (!$cart) {
-            $cart = $this->repository->create(['user_id' => $userId]);
+            $cart = $this->repository->create(['customer_id' => $customerId]);
         }
 
         return $cart;
     }
 
-    public function getDetails(int $userId)
+    public function getDetails(int $customerId)
     {
-        $cart = $this->getOrCreate($userId);
+        $cart = $this->getOrCreate($customerId);
 
         return CartDetail::with(['product.images', 'variant'])
             ->where('cart_id', $cart->id)
             ->get();
     }
 
-    public function addItem(int $userId, array $data)
+    public function addItem(int $customerId, array $data)
     {
-        $cart = $this->getOrCreate($userId);
+        $cart = $this->getOrCreate($customerId);
         $product = Product::findOrFail($data['product_id']);
         $variantId = $data['variant_id'] ?? null;
         $qty = $data['qty'] ?? 1;

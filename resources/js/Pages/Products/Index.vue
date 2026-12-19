@@ -1,11 +1,39 @@
 <script setup>
 import { computed, reactive } from "vue";
-import { Link, router } from "@inertiajs/vue3";
+import { Link, router, usePage } from "@inertiajs/vue3";
+import axios from "axios";
 import ShopLayout from "@/Layouts/ShopLayout.vue";
+import { useFavorites } from "@/composables/useFavorites";
 
 const props = defineProps({
     data: { type: Object, default: () => ({}) },
 });
+
+const page = usePage();
+const auth = computed(() => page.props.$auth);
+
+const { isFavorited, applyToggle } = useFavorites();
+
+const toggleFavorite = async (product) => {
+    if (!auth.value) {
+        router.visit(route("login"));
+        return;
+    }
+    try {
+        const res = await axios.post(route("favorites.store"), { product_id: product.id });
+        if (res.data.status === 1) {
+            applyToggle(product.id, res.data.data.favorited, res.data.data.count);
+            window.Toast.fire({ icon: "success", text: res.data.message });
+        } else {
+            window.Toast.fire({ icon: "error", text: res.data.message });
+        }
+    } catch (e) {
+        window.Toast.fire({
+            icon: "error",
+            text: e?.response?.data?.message || "Có lỗi xảy ra, vui lòng thử lại.",
+        });
+    }
+};
 
 const products = computed(() => props.data.products || { data: [], links: [], total: 0 });
 const categories = computed(() => props.data.categories || []);
@@ -183,6 +211,15 @@ const resetFilter = () => {
                                 >
                                     Nổi bật
                                 </span>
+                                <button
+                                    type="button"
+                                    class="absolute top-2 right-2 w-8 h-8 rounded-full bg-white/90 hover:bg-white flex items-center justify-center shadow"
+                                    :class="isFavorited(product.id) ? 'text-rose-500' : 'text-slate-400'"
+                                    :title="isFavorited(product.id) ? 'Bỏ yêu thích' : 'Yêu thích'"
+                                    @click.prevent.stop="toggleFavorite(product)"
+                                >
+                                    <i :class="isFavorited(product.id) ? 'fas fa-heart' : 'far fa-heart'"></i>
+                                </button>
                             </div>
                             <div class="p-3 flex flex-col flex-1">
                                 <p class="text-xs text-slate-400">{{ product.brand?.name }}</p>
@@ -214,8 +251,11 @@ const resetFilter = () => {
                             <span
                                 v-if="!link.url"
                                 class="px-3 py-2 text-sm rounded-lg text-slate-300 cursor-not-allowed select-none"
-                                v-html="link.label"
-                            ></span>
+                            >
+                                <i v-if="index === 0" class="fas fa-chevron-left"></i>
+                                <i v-else-if="index === products.links.length - 1" class="fas fa-chevron-right"></i>
+                                <span v-else v-html="link.label"></span>
+                            </span>
                             <Link
                                 v-else
                                 :href="link.url"
@@ -226,8 +266,11 @@ const resetFilter = () => {
                                         ? 'bg-indigo-600 text-white border-indigo-600'
                                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                                 "
-                                v-html="link.label"
-                            ></Link>
+                            >
+                                <i v-if="index === 0" class="fas fa-chevron-left"></i>
+                                <i v-else-if="index === products.links.length - 1" class="fas fa-chevron-right"></i>
+                                <span v-else v-html="link.label"></span>
+                            </Link>
                         </template>
                     </nav>
                 </section>

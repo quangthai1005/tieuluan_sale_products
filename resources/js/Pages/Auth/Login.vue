@@ -41,7 +41,12 @@ const submit = () => {
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-slate-600 mb-1">Mật khẩu</label>
+                        <div class="flex items-center justify-between mb-1">
+                            <label class="text-sm font-medium text-slate-600">Mật khẩu</label>
+                            <Link :href="route('password.forgot')" class="text-xs font-medium text-indigo-600 hover:text-indigo-700">
+                                Quên mật khẩu?
+                            </Link>
+                        </div>
                         <input
                             v-model="form.password"
                             type="password"

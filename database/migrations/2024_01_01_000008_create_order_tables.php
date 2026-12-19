@@ -13,7 +13,7 @@ return new class extends Migration
     {
         Schema::create('shipping_addresses', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('customer_id');
             $table->unsignedBigInteger('province_id')->nullable();
             $table->unsignedBigInteger('district_id')->nullable();
             $table->unsignedBigInteger('ward_id')->nullable();
@@ -24,7 +24,7 @@ return new class extends Migration
             $table->boolean('is_default')->default(false);
             $table->timestamps();
 
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            $table->foreign('customer_id')->references('id')->on('customers')->cascadeOnDelete();
             $table->foreign('province_id')->references('id')->on('provinces')->nullOnDelete();
             $table->foreign('district_id')->references('id')->on('districts')->nullOnDelete();
             $table->foreign('ward_id')->references('id')->on('wards')->nullOnDelete();
@@ -32,7 +32,8 @@ return new class extends Migration
 
         Schema::create('orders', function (Blueprint $table) {
             $table->id();
-            $table->unsignedBigInteger('user_id');
+            $table->unsignedBigInteger('customer_id');
+            $table->unsignedBigInteger('user_id')->nullable();
             $table->unsignedBigInteger('shipping_address_id')->nullable();
             $table->unsignedBigInteger('province_id')->nullable();
             $table->unsignedBigInteger('district_id')->nullable();
@@ -50,7 +51,8 @@ return new class extends Migration
             $table->string('status')->default('pending');
             $table->timestamps();
 
-            $table->foreign('user_id')->references('id')->on('users')->cascadeOnDelete();
+            $table->foreign('customer_id')->references('id')->on('customers')->cascadeOnDelete();
+            $table->foreign('user_id')->references('id')->on('users')->nullOnDelete();
             $table->foreign('shipping_address_id')->references('id')->on('shipping_addresses')->nullOnDelete();
             $table->foreign('province_id')->references('id')->on('provinces')->nullOnDelete();
             $table->foreign('district_id')->references('id')->on('districts')->nullOnDelete();

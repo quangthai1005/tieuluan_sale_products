@@ -93,7 +93,7 @@ const recentOrders = computed(() => props.data.recentOrders || []);
                         <tbody class="divide-y divide-slate-100">
                             <tr v-for="order in recentOrders" :key="order.id" class="hover:bg-slate-50">
                                 <td class="px-5 py-3 font-medium text-slate-800">{{ order.order_code }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ order.user?.name || "—" }}</td>
+                                <td class="px-5 py-3 text-slate-600">{{ order.customer?.name || "—" }}</td>
                                 <td class="px-5 py-3 font-semibold text-slate-800">
                                     {{ formatMoney(order.total_amount) }}
                                 </td>

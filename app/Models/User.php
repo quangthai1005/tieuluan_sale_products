@@ -63,33 +63,8 @@ class User extends Authenticatable
         return $this->belongsTo(Ward::class);
     }
 
-    public function shippingAddresses()
-    {
-        return $this->hasMany(ShippingAddress::class);
-    }
-
-    public function carts()
-    {
-        return $this->hasMany(Cart::class);
-    }
-
-    public function cart()
-    {
-        return $this->hasOne(Cart::class)->latestOfMany();
-    }
-
     public function orders()
     {
         return $this->hasMany(Order::class);
-    }
-
-    public function reviews()
-    {
-        return $this->hasMany(Review::class);
-    }
-
-    public function favoriteProducts()
-    {
-        return $this->hasMany(FavoriteProduct::class);
     }
 }

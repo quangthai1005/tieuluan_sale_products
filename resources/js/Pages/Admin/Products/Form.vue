@@ -1,6 +1,7 @@
 <script setup>
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import { Link, useForm } from "@inertiajs/vue3";
+import axios from "axios";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
 
 const props = defineProps({
@@ -65,6 +66,53 @@ const addImage = () => {
 
 const removeImage = (index) => {
     form.images.splice(index, 1);
+};
+
+// Chọn ảnh trực tiếp từ máy tính -> tải lên rồi thêm đường dẫn vào danh sách ảnh
+const fileInput = ref(null);
+const uploading = ref(false);
+const MAX_IMAGE_MB = 5;
+
+const pickImages = () => fileInput.value?.click();
+
+const uploadErrorMessage = (err) => {
+    const data = err?.response?.data;
+    if (data?.errors) {
+        const first = Object.values(data.errors)[0];
+        if (Array.isArray(first) && first.length) return first[0];
+    }
+    return data?.message || "Tải ảnh thất bại";
+};
+
+const onFilesChange = async (e) => {
+    const files = Array.from(e.target.files || []);
+    if (!files.length) return;
+
+    uploading.value = true;
+    let hasError = false;
+    try {
+        for (const file of files) {
+            if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+                hasError = true;
+                window.Toast.fire({
+                    icon: "error",
+                    text: `Ảnh "${file.name}" vượt quá ${MAX_IMAGE_MB}MB`,
+                });
+                continue;
+            }
+            const fd = new FormData();
+            fd.append("file", file);
+            fd.append("folder", "products");
+            const res = await axios.post(route("admin.uploads.image"), fd);
+            form.images.push(res.data.data.path);
+        }
+        if (!hasError) window.Toast.fire({ icon: "success", text: "Tải ảnh thành công" });
+    } catch (err) {
+        window.Toast.fire({ icon: "error", text: uploadErrorMessage(err) });
+    } finally {
+        uploading.value = false;
+        if (fileInput.value) fileInput.value.value = "";
+    }
 };
 
 const addVariant = () => {
@@ -209,21 +257,47 @@ const submit = () => {
             <div class="bg-white rounded-xl shadow-sm p-5 space-y-4">
                 <div class="flex items-center justify-between border-b border-slate-100 pb-3">
                     <h2 class="font-semibold text-slate-800">Hình ảnh</h2>
-                    <button
-                        type="button"
-                        class="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700"
-                        @click="addImage"
-                    >
-                        <i class="fas fa-plus"></i> Thêm ảnh
-                    </button>
+                    <div class="flex items-center gap-4">
+                        <button
+                            type="button"
+                            :disabled="uploading"
+                            class="inline-flex items-center gap-2 text-sm font-medium text-indigo-600 hover:text-indigo-700 disabled:opacity-60"
+                            @click="pickImages"
+                        >
+                            <i class="fas" :class="uploading ? 'fa-spinner fa-spin' : 'fa-upload'"></i>
+                            {{ uploading ? "Đang tải..." : "Chọn ảnh từ máy" }}
+                        </button>
+                        <button
+                            type="button"
+                            class="inline-flex items-center gap-2 text-sm font-medium text-slate-500 hover:text-slate-700"
+                            @click="addImage"
+                        >
+                            <i class="fas fa-plus"></i> Thêm ảnh
+                        </button>
+                    </div>
                 </div>
+
+                <input
+                    ref="fileInput"
+                    type="file"
+                    accept="image/*"
+                    multiple
+                    class="hidden"
+                    @change="onFilesChange"
+                />
 
                 <div v-if="form.images.length" class="space-y-2">
                     <div v-for="(img, index) in form.images" :key="index" class="flex items-center gap-2">
+                        <img
+                            v-if="img"
+                            :src="img"
+                            alt="Xem trước"
+                            class="h-10 w-10 object-cover rounded-lg border border-slate-200 shrink-0"
+                        />
                         <input
                             v-model="form.images[index]"
                             type="text"
-                            placeholder="URL hình ảnh"
+                            placeholder="Đường dẫn ảnh hoặc chọn ảnh từ máy tính"
                             class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
                         />
                         <button

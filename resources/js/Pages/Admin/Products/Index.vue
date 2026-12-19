@@ -155,19 +155,25 @@ const destroy = (product) => {
                             <Link
                                 v-if="link.url"
                                 :href="link.url"
-                                v-html="link.label"
                                 class="px-3 py-1.5 text-sm rounded-lg border"
                                 :class="
                                     link.active
                                         ? 'bg-indigo-600 text-white border-indigo-600'
                                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                                 "
-                            />
+                            >
+                                <i v-if="i === 0" class="fas fa-chevron-left"></i>
+                                <i v-else-if="i === products.links.length - 1" class="fas fa-chevron-right"></i>
+                                <span v-else v-html="link.label"></span>
+                            </Link>
                             <span
                                 v-else
-                                v-html="link.label"
                                 class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-slate-50 text-slate-300"
-                            />
+                            >
+                                <i v-if="i === 0" class="fas fa-chevron-left"></i>
+                                <i v-else-if="i === products.links.length - 1" class="fas fa-chevron-right"></i>
+                                <span v-else v-html="link.label"></span>
+                            </span>
                         </template>
                     </div>
                 </div>

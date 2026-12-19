@@ -1,6 +1,7 @@
 <script setup>
 import { computed, ref } from "vue";
 import { router, useForm } from "@inertiajs/vue3";
+import axios from "axios";
 import AdminLayout from "@/Layouts/AdminLayout.vue";
 
 const props = defineProps({
@@ -20,6 +21,51 @@ const form = useForm({
     sort: 0,
     status: true,
 });
+
+// Chọn ảnh trực tiếp từ máy tính -> tải lên rồi điền đường dẫn vào form
+const fileInput = ref(null);
+const uploading = ref(false);
+const MAX_IMAGE_MB = 5;
+
+const pickImage = () => fileInput.value?.click();
+
+const uploadErrorMessage = (err) => {
+    const data = err?.response?.data;
+    if (data?.errors) {
+        const first = Object.values(data.errors)[0];
+        if (Array.isArray(first) && first.length) return first[0];
+    }
+    return data?.message || "Tải ảnh thất bại";
+};
+
+const onFileChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > MAX_IMAGE_MB * 1024 * 1024) {
+        window.Toast.fire({
+            icon: "error",
+            text: `Ảnh "${file.name}" vượt quá ${MAX_IMAGE_MB}MB`,
+        });
+        if (fileInput.value) fileInput.value.value = "";
+        return;
+    }
+
+    uploading.value = true;
+    try {
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("folder", "categories");
+        const res = await axios.post(route("admin.uploads.image"), fd);
+        form.image = res.data.data.path;
+        window.Toast.fire({ icon: "success", text: "Tải ảnh thành công" });
+    } catch (err) {
+        window.Toast.fire({ icon: "error", text: uploadErrorMessage(err) });
+    } finally {
+        uploading.value = false;
+        if (fileInput.value) fileInput.value.value = "";
+    }
+};
 
 const openCreate = () => {
     editing.value = false;
@@ -194,11 +240,36 @@ const destroy = (item) => {
                     </div>
 
                     <div>
-                        <label class="block text-sm font-medium text-slate-700 mb-1">Ảnh (URL)</label>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Ảnh</label>
+                        <div class="flex items-center gap-2">
+                            <input
+                                v-model="form.image"
+                                type="text"
+                                placeholder="Đường dẫn ảnh hoặc chọn ảnh từ máy tính"
+                                class="flex-1 px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                            />
+                            <button
+                                type="button"
+                                :disabled="uploading"
+                                class="inline-flex items-center gap-2 px-3 py-2 rounded-lg border border-indigo-500 text-indigo-600 text-sm font-medium hover:bg-indigo-50 disabled:opacity-60"
+                                @click="pickImage"
+                            >
+                                <i class="fas" :class="uploading ? 'fa-spinner fa-spin' : 'fa-upload'"></i>
+                                {{ uploading ? "Đang tải..." : "Chọn ảnh" }}
+                            </button>
+                        </div>
                         <input
-                            v-model="form.image"
-                            type="text"
-                            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 outline-none"
+                            ref="fileInput"
+                            type="file"
+                            accept="image/*"
+                            class="hidden"
+                            @change="onFileChange"
+                        />
+                        <img
+                            v-if="form.image"
+                            :src="form.image"
+                            alt="Xem trước"
+                            class="mt-2 h-20 w-20 object-cover rounded-lg border border-slate-200"
                         />
                         <p v-if="form.errors.image" class="mt-1 text-xs text-rose-600">{{ form.errors.image }}</p>
                     </div>

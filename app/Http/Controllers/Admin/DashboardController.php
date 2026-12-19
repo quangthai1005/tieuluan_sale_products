@@ -32,7 +32,7 @@ class DashboardController extends Controller
     public function index()
     {
         try {
-            $orders = $this->orderService->get([], 5, ['user'], ['id' => 'desc'])->items();
+            $orders = $this->orderService->get([], 5, ['customer', 'user'], ['id' => 'desc'])->items();
 
             return InertiaResponseBuilder::Success('Admin/Dashboard', [
                 'stats' => [

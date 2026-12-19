@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use App\Models\Brand;
 use App\Models\Cart;
 use App\Models\Category;
+use App\Models\Customer;
 use App\Models\District;
 use App\Models\Order;
 use App\Models\OrderDetail;
@@ -38,39 +39,57 @@ class DatabaseSeeder extends Seeder
     {
         Role::create(['name' => 'Quản trị viên', 'slug' => 'admin']);
         Role::create(['name' => 'Khách hàng', 'slug' => 'customer']);
+        Role::create(['name' => 'Quản lý đơn hàng', 'slug' => 'order_manager']);
+        Role::create(['name' => 'Quản lý sản phẩm', 'slug' => 'product_manager']);
+        Role::create(['name' => 'Quản lý danh mục', 'slug' => 'category_manager']);
     }
 
     private function seedUsers()
     {
-        $adminRole = Role::where('slug', 'admin')->first();
-        $customerRole = Role::where('slug', 'customer')->first();
+        $roles = Role::pluck('id', 'slug');
 
-        $admin = User::create([
-            'name' => 'Quản trị viên',
-            'email' => 'thaipc0503@gmail.com',
-            'password' => '123456',
-            'phone' => '0900000001',
-            'is_active' => true,
-            'address' => '123 Lê Lợi, Quận 1',
-        ]);
-        $admin->roles()->attach($adminRole->id);
+        // Nhân viên / quản trị (bảng users)
+        $staff = [
+            ['name' => 'Quản trị viên', 'email' => 'thaipc0503@gmail.com', 'phone' => '0900000001', 'role' => 'admin'],
+            ['name' => 'Quản lý đơn hàng', 'email' => 'order@gmail.com', 'phone' => '0900000011', 'role' => 'order_manager'],
+            ['name' => 'Quản lý sản phẩm', 'email' => 'product@gmail.com', 'phone' => '0900000012', 'role' => 'product_manager'],
+            ['name' => 'Quản lý danh mục', 'email' => 'category@gmail.com', 'phone' => '0900000013', 'role' => 'category_manager'],
+        ];
 
+        $admin = null;
+
+        foreach ($staff as $item) {
+            $user = User::create([
+                'name' => $item['name'],
+                'email' => $item['email'],
+                'password' => '123456',
+                'phone' => $item['phone'],
+                'is_active' => true,
+                'address' => '123 Lê Lợi, Quận 1',
+            ]);
+            $user->roles()->attach($roles[$item['role']]);
+
+            if ($item['role'] === 'admin') {
+                $admin = $user;
+            }
+        }
+
+        // Khách hàng (bảng customers)
         $customers = [
             ['name' => 'Nguyễn Văn An', 'email' => 'an@gmail.com', 'phone' => '0900000002'],
             ['name' => 'Trần Thị Bình', 'email' => 'binh@gmail.com', 'phone' => '0900000003'],
         ];
 
-        foreach ($customers as $customer) {
-            $user = User::create([
-                'name' => $customer['name'],
-                'email' => $customer['email'],
+        foreach ($customers as $item) {
+            $customer = Customer::create([
+                'name' => $item['name'],
+                'email' => $item['email'],
                 'password' => '123456',
-                'phone' => $customer['phone'],
+                'phone' => $item['phone'],
                 'is_active' => true,
                 'address' => '456 Nguyễn Huệ, Quận 1',
             ]);
-            $user->roles()->attach($customerRole->id);
-            Cart::create(['user_id' => $user->id]);
+            Cart::create(['customer_id' => $customer->id]);
         }
 
         return $admin;
@@ -252,14 +271,15 @@ class DatabaseSeeder extends Seeder
 
     private function seedOrders(User $admin, array $locations)
     {
-        $customer = User::where('email', 'an@gmail.com')->first();
+        $customer = Customer::where('email', 'an@gmail.com')->first();
         $products = Product::with('variants')->limit(3)->get();
         $province = $locations[1]['province'];
         $district = $locations[1]['districts'][0]['district'];
         $ward = $locations[1]['districts'][0]['wards'][0];
 
         $order = Order::create([
-            'user_id' => $customer->id,
+            'customer_id' => $customer->id,
+            'user_id' => $admin->id,
             'province_id' => $province->id,
             'district_id' => $district->id,
             'ward_id' => $ward->id,

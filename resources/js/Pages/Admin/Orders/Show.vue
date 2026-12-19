@@ -43,6 +43,16 @@ const formatDate = (x) => (x ? new Date(x).toLocaleDateString("vi-VN") : "—");
 const updateStatus = () => {
     router.put(route("admin.orders.updateStatus", order.value.id), { status: status.value });
 };
+
+const receiver = ref({
+    billing_full_name: order.value.billing_full_name || "",
+    billing_telephone: order.value.billing_telephone || "",
+    billing_address: order.value.billing_address || "",
+});
+
+const updateReceiver = () => {
+    router.put(route("admin.orders.updateInfo", order.value.id), { ...receiver.value });
+};
 </script>
 
 <template>
@@ -70,11 +80,15 @@ const updateStatus = () => {
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
                         <div>
                             <p class="text-slate-500">Họ tên</p>
-                            <p class="font-medium text-slate-800">{{ order.billing_full_name || order.user?.name || "—" }}</p>
+                            <p class="font-medium text-slate-800">{{ order.billing_full_name || order.customer?.name || "—" }}</p>
                         </div>
                         <div>
                             <p class="text-slate-500">Email</p>
-                            <p class="font-medium text-slate-800">{{ order.billing_email || order.user?.email || "—" }}</p>
+                            <p class="font-medium text-slate-800">{{ order.billing_email || order.customer?.email || "—" }}</p>
+                        </div>
+                        <div>
+                            <p class="text-slate-500">Nhân viên xử lý</p>
+                            <p class="font-medium text-slate-800">{{ order.user?.name || "Chưa xử lý" }}</p>
                         </div>
                         <div>
                             <p class="text-slate-500">Điện thoại</p>
@@ -113,6 +127,15 @@ const updateStatus = () => {
                             {{ statusLabels[order.status] || order.status }}
                         </span>
                     </div>
+                    <div
+                        v-if="order.status === 'cancelled' && order.cancel_reason"
+                        class="text-sm bg-rose-50 border border-rose-100 rounded-lg p-3"
+                    >
+                        <p class="text-rose-500 font-medium mb-1">
+                            <i class="fas fa-circle-info mr-1"></i>Lý do huỷ đơn
+                        </p>
+                        <p class="text-slate-700">{{ order.cancel_reason }}</p>
+                    </div>
                     <div>
                         <label class="block text-sm font-medium text-slate-700 mb-1">Cập nhật trạng thái</label>
                         <select v-model="status" class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 outline-none">
@@ -129,6 +152,46 @@ const updateStatus = () => {
                         Cập nhật trạng thái
                     </button>
                 </div>
+            </div>
+
+            <!-- Cập nhật thông tin người nhận -->
+            <div class="bg-white rounded-xl shadow-sm p-5 space-y-4">
+                <h2 class="font-semibold text-slate-800 border-b border-slate-100 pb-3">
+                    <i class="fas fa-pen-to-square mr-2 text-indigo-500"></i>Cập nhật thông tin người nhận
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Tên người nhận</label>
+                        <input
+                            v-model="receiver.billing_full_name"
+                            type="text"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 outline-none"
+                        />
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Số điện thoại</label>
+                        <input
+                            v-model="receiver.billing_telephone"
+                            type="text"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 outline-none"
+                        />
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-sm font-medium text-slate-700 mb-1">Địa chỉ giao hàng</label>
+                        <input
+                            v-model="receiver.billing_address"
+                            type="text"
+                            class="w-full px-3 py-2 rounded-lg border border-slate-300 focus:border-indigo-500 outline-none"
+                        />
+                    </div>
+                </div>
+                <button
+                    type="button"
+                    class="px-4 py-2 rounded-lg bg-indigo-600 text-white text-sm font-medium hover:bg-indigo-700"
+                    @click="updateReceiver"
+                >
+                    Lưu thông tin người nhận
+                </button>
             </div>
 
             <!-- Chi tiết sản phẩm -->

@@ -10,7 +10,7 @@ class ShippingAddress extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
+        'customer_id',
         'province_id',
         'district_id',
         'ward_id',
@@ -25,9 +25,9 @@ class ShippingAddress extends Model
         'is_default' => 'boolean',
     ];
 
-    public function user()
+    public function customer()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Customer::class);
     }
 
     public function province()

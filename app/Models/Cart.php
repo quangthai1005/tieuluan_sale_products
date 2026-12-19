@@ -10,7 +10,7 @@ class Cart extends Model
     use HasFactory;
 
     protected $fillable = [
-        'user_id',
+        'customer_id',
         'coupon_code',
         'discount_amount',
     ];
@@ -19,9 +19,9 @@ class Cart extends Model
         'discount_amount' => 'decimal:2',
     ];
 
-    public function user()
+    public function customer()
     {
-        return $this->belongsTo(User::class);
+        return $this->belongsTo(Customer::class);
     }
 
     public function details()

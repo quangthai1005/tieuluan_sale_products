@@ -2,12 +2,17 @@
 import { computed } from "vue";
 import { Link } from "@inertiajs/vue3";
 import ShopLayout from "@/Layouts/ShopLayout.vue";
+import { useCancelOrder } from "@/composables/useCancelOrder";
+import { useReorderOrder } from "@/composables/useReorderOrder";
 
 const props = defineProps({
     data: { type: Object, default: () => ({}) },
 });
 
 const orders = computed(() => props.data.orders || []);
+
+const { cancelOrder, cancellingId } = useCancelOrder();
+const { reorderOrder, reorderingId } = useReorderOrder();
 
 const formatMoney = (v) =>
     new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v || 0);
@@ -82,12 +87,32 @@ const paymentStatusInfo = (status) => paymentStatusMap[status] || paymentStatusM
                         <p class="text-lg font-bold text-indigo-600">{{ formatMoney(order.total_amount) }}</p>
                     </div>
 
-                    <Link
-                        :href="route('orders.show', order.id)"
-                        class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-indigo-600 text-indigo-700 text-sm font-semibold hover:bg-indigo-50"
-                    >
-                        <i class="fas fa-eye"></i> Chi tiết
-                    </Link>
+                    <div class="flex items-center gap-2">
+                        <Link
+                            :href="route('orders.show', order.id)"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-indigo-600 text-indigo-700 text-sm font-semibold hover:bg-indigo-50"
+                        >
+                            <i class="fas fa-eye"></i> Chi tiết
+                        </Link>
+                        <button
+                            v-if="order.status === 'pending'"
+                            type="button"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-rose-500 text-rose-600 text-sm font-semibold hover:bg-rose-50 disabled:opacity-60"
+                            :disabled="cancellingId === order.id"
+                            @click="cancelOrder(order)"
+                        >
+                            <i class="fas fa-ban"></i> Huỷ đơn
+                        </button>
+                        <button
+                            v-if="order.status === 'cancelled'"
+                            type="button"
+                            class="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-lg border border-emerald-600 text-emerald-700 text-sm font-semibold hover:bg-emerald-50 disabled:opacity-60"
+                            :disabled="reorderingId === order.id"
+                            @click="reorderOrder(order)"
+                        >
+                            <i class="fas fa-rotate-right"></i> Đặt lại đơn
+                        </button>
+                    </div>
                 </div>
             </div>
 

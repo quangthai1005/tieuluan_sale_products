@@ -8,22 +8,28 @@ defineProps({
 
 const page = usePage();
 const auth = computed(() => page.props.$auth);
+const roles = computed(() => page.props.$roles || []);
 const sidebarOpen = ref(false);
 
 const menu = [
-    { label: "Tổng quan", route: "admin.dashboard", icon: "fa-gauge-high" },
-    { label: "Danh mục", route: "admin.categories.index", icon: "fa-layer-group" },
-    { label: "Danh mục con", route: "admin.sub-categories.index", icon: "fa-sitemap" },
-    { label: "Thương hiệu", route: "admin.brands.index", icon: "fa-tags" },
-    { label: "Sản phẩm", route: "admin.products.index", icon: "fa-box" },
-    { label: "Đơn hàng", route: "admin.orders.index", icon: "fa-receipt" },
-    { label: "Người dùng", route: "admin.users.index", icon: "fa-users" },
+    { label: "Tổng quan", route: "admin.dashboard", icon: "fa-gauge-high", roles: ["admin", "order_manager", "product_manager", "category_manager"] },
+    { label: "Danh mục", route: "admin.categories.index", icon: "fa-layer-group", roles: ["admin", "category_manager"] },
+    { label: "Danh mục con", route: "admin.sub-categories.index", icon: "fa-sitemap", roles: ["admin", "category_manager"] },
+    { label: "Thương hiệu", route: "admin.brands.index", icon: "fa-tags", roles: ["admin", "category_manager"] },
+    { label: "Sản phẩm", route: "admin.products.index", icon: "fa-box", roles: ["admin", "product_manager"] },
+    { label: "Đơn hàng", route: "admin.orders.index", icon: "fa-receipt", roles: ["admin", "order_manager"] },
+    { label: "Người dùng", route: "admin.users.index", icon: "fa-users", roles: ["admin"] },
 ];
+
+// Chỉ hiển thị menu mà role hiện tại được phép truy cập.
+const visibleMenu = computed(() =>
+    menu.filter((item) => item.roles.some((role) => roles.value.includes(role)))
+);
 
 const isActive = (name) => route().current(name);
 
 const logout = () => {
-    router.post(route("logout"));
+    router.post(route("admin.logout"));
 };
 </script>
 
@@ -46,7 +52,7 @@ const logout = () => {
 
             <nav class="p-3 space-y-1">
                 <Link
-                    v-for="item in menu"
+                    v-for="item in visibleMenu"
                     :key="item.route"
                     :href="route(item.route)"
                     class="flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition"

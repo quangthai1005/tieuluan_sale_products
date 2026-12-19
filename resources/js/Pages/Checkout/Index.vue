@@ -16,11 +16,18 @@ const { setCount } = useCartCount();
 const cart = computed(() => props.data.cart || { subtotal: 0, quantity: 0, items: [] });
 const items = computed(() => cart.value.items || []);
 const provinces = computed(() => props.data.provinces || []);
+const addresses = computed(() => props.data.addresses || []);
 
 const formatMoney = (v) =>
     new Intl.NumberFormat("vi-VN", { style: "currency", currency: "VND" }).format(v || 0);
 
+const fullAddress = (a) =>
+    [a.address, a.ward?.name, a.district?.name, a.province?.name]
+        .filter(Boolean)
+        .join(", ");
+
 const form = useForm({
+    address_id: "",
     full_name: auth.name || "",
     email: auth.email || "",
     telephone: auth.phone || "",
@@ -30,7 +37,24 @@ const form = useForm({
     ward_id: "",
     payment_method: "cod",
     note: "",
+    save_address: true,
 });
+
+// Địa chỉ đang chọn khi đặt hàng: id địa chỉ đã lưu, hoặc "new" để nhập địa chỉ mới
+const selectedAddressId = ref(addresses.value.length ? addresses.value[0].id : "new");
+const isNewAddress = computed(() => selectedAddressId.value === "new");
+
+watch(
+    selectedAddressId,
+    (val) => {
+        if (val === "new") {
+            form.address_id = "";
+        } else {
+            form.address_id = val;
+        }
+    },
+    { immediate: true }
+);
 
 const districts = ref([]);
 const wards = ref([]);
@@ -114,9 +138,52 @@ const submit = () => {
                 <!-- Thông tin giao hàng -->
                 <div class="lg:col-span-2 space-y-6">
                     <div class="bg-white rounded-xl border border-slate-100 shadow-sm p-6">
-                        <h2 class="font-bold text-slate-800 mb-4">Thông tin người nhận</h2>
+                        <h2 class="font-bold text-slate-800 mb-4">Địa chỉ giao hàng</h2>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <!-- Danh sách địa chỉ đã lưu của khách hàng -->
+                        <div v-if="addresses.length" class="space-y-3 mb-5">
+                            <label
+                                v-for="addr in addresses"
+                                :key="addr.id"
+                                class="flex items-start gap-3 p-3 rounded-lg border cursor-pointer transition"
+                                :class="selectedAddressId === addr.id ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'"
+                            >
+                                <input
+                                    v-model="selectedAddressId"
+                                    type="radio"
+                                    name="shipping_address"
+                                    :value="addr.id"
+                                    class="mt-1 text-indigo-600 focus:ring-indigo-500"
+                                />
+                                <div class="flex-1 min-w-0">
+                                    <p class="text-sm font-semibold text-slate-800 flex flex-wrap items-center gap-2">
+                                        {{ addr.full_name }} - {{ addr.telephone }}
+                                        <span v-if="addr.is_default" class="text-[11px] font-medium px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700">Mặc định</span>
+                                    </p>
+                                    <p class="text-xs text-slate-500 mt-0.5">{{ fullAddress(addr) }}</p>
+                                </div>
+                            </label>
+
+                            <label
+                                class="flex items-center gap-3 p-3 rounded-lg border cursor-pointer transition"
+                                :class="selectedAddressId === 'new' ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 hover:bg-slate-50'"
+                            >
+                                <input
+                                    v-model="selectedAddressId"
+                                    type="radio"
+                                    name="shipping_address"
+                                    value="new"
+                                    class="text-indigo-600 focus:ring-indigo-500"
+                                />
+                                <span class="flex items-center gap-2 text-sm text-slate-700">
+                                    <i class="fas fa-plus text-indigo-600"></i> Thêm địa chỉ mới
+                                </span>
+                            </label>
+                        </div>
+
+                        <p v-if="isNewAddress && addresses.length" class="text-sm font-semibold text-slate-700 mb-3">Thông tin địa chỉ mới</p>
+
+                        <div v-if="isNewAddress" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
                                 <label class="block text-sm font-medium text-slate-600 mb-1">Họ và tên <span class="text-rose-500">*</span></label>
                                 <input
@@ -200,6 +267,15 @@ const submit = () => {
                                 <p v-if="form.errors.ward_id" class="text-rose-500 text-xs mt-1">{{ form.errors.ward_id }}</p>
                             </div>
                         </div>
+
+                        <label v-if="isNewAddress" class="flex items-center gap-2 mt-4 cursor-pointer">
+                            <input
+                                v-model="form.save_address"
+                                type="checkbox"
+                                class="rounded text-indigo-600 focus:ring-indigo-500"
+                            />
+                            <span class="text-sm text-slate-600">Lưu địa chỉ này vào sổ địa chỉ</span>
+                        </label>
                     </div>
 
                     <!-- Phương thức thanh toán -->

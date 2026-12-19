@@ -24,14 +24,14 @@ class LoginController extends Controller
                 'password' => 'required',
             ]);
 
-            if (!Auth::attempt($credentials, $request->boolean('remember'))) {
+            if (!Auth::guard('customer')->attempt($credentials, $request->boolean('remember'))) {
                 throw ValidationException::withMessages([
                     'email' => 'Email hoặc mật khẩu không chính xác.',
                 ]);
             }
 
-            if (!Auth::user()->is_active) {
-                Auth::logout();
+            if (!Auth::guard('customer')->user()->is_active) {
+                Auth::guard('customer')->logout();
                 throw ValidationException::withMessages([
                     'email' => 'Tài khoản của bạn đã bị khoá.',
                 ]);
@@ -48,7 +48,7 @@ class LoginController extends Controller
 
     public function logout(Request $request)
     {
-        Auth::logout();
+        Auth::guard('customer')->logout();
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 

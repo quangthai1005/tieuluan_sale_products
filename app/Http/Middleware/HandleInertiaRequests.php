@@ -3,6 +3,7 @@
 namespace App\Http\Middleware;
 
 use App\Services\CartServiceInterface;
+use App\Services\FavoriteProductServiceInterface;
 use Illuminate\Http\Request;
 use Inertia\Middleware;
 
@@ -34,7 +35,14 @@ class HandleInertiaRequests extends Middleware
      */
     public function share(Request $request): array
     {
-        $user = $request->user();
+        // Khu vực quản trị dùng guard web (nhân viên), khu vực shop dùng guard customer (khách).
+        $isAdminArea = $request->is('admin') || $request->is('admin/*');
+        $user = $request->user($isAdminArea ? 'web' : 'customer');
+
+        $roles = [];
+        if ($user) {
+            $roles = $isAdminArea ? $user->roles()->pluck('roles.slug') : ['customer'];
+        }
 
         return array_merge(parent::share($request), [
             '$auth' => fn() => $user ? [
@@ -42,10 +50,12 @@ class HandleInertiaRequests extends Middleware
                 'name' => $user->name,
                 'email' => $user->email,
                 'phone' => $user->phone,
-                'roles' => $user->roles()->pluck('roles.name'),
+                'roles' => $roles,
             ] : null,
-            '$roles' => fn() => $user ? $user->roles()->pluck('roles.name') : [],
-            '$cartCount' => fn() => $user ? app(CartServiceInterface::class)->countItems($user->id) : 0,
+            '$roles' => fn() => $roles,
+            '$cartCount' => fn() => $user && !$isAdminArea ? app(CartServiceInterface::class)->countItems($user->id) : 0,
+            '$favoriteCount' => fn() => $user && !$isAdminArea ? app(FavoriteProductServiceInterface::class)->countItems($user->id) : 0,
+            '$favorites' => fn() => $user && !$isAdminArea ? app(FavoriteProductServiceInterface::class)->productIds($user->id) : [],
             '$token' => fn() => $request->session()->get('token'),
             '$flash' => fn() => [
                 'success' => $request->session()->get('success'),

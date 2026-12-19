@@ -6,22 +6,27 @@ use App\Models\Cart;
 use App\Models\CartDetail;
 use App\Models\Order;
 use App\Models\OrderDetail;
+use App\Models\Product;
+use App\Models\Variant;
 use App\Repositories\OrderRepositoryInterface;
+use App\Services\CartServiceInterface;
 use App\Services\OrderServiceInterface;
 use Illuminate\Support\Facades\DB;
 
 class OrderService extends BaseService implements OrderServiceInterface
 {
     protected $repository;
+    protected $cartService;
 
-    public function __construct(OrderRepositoryInterface $repository)
+    public function __construct(OrderRepositoryInterface $repository, CartServiceInterface $cartService)
     {
         $this->repository = $repository;
+        $this->cartService = $cartService;
     }
 
     public function createFromCart(int $userId, array $data)
     {
-        $cart = Cart::where('user_id', $userId)->first();
+        $cart = Cart::where('customer_id', $userId)->first();
 
         if (!$cart) {
             throw new \Exception('Giỏ hàng của bạn đang trống.');
@@ -41,7 +46,7 @@ class OrderService extends BaseService implements OrderServiceInterface
         DB::beginTransaction();
         try {
             $order = Order::create([
-                'user_id' => $userId,
+                'customer_id' => $userId,
                 'shipping_address_id' => $data['shipping_address_id'] ?? null,
                 'province_id' => $data['province_id'] ?? null,
                 'district_id' => $data['district_id'] ?? null,
@@ -84,19 +89,80 @@ class OrderService extends BaseService implements OrderServiceInterface
     public function getUserOrders(int $userId)
     {
         return Order::with(['details'])
-            ->where('user_id', $userId)
+            ->where('customer_id', $userId)
             ->orderBy('id', 'desc')
             ->get();
     }
 
     public function findWithDetails(int $id)
     {
-        return Order::with(['details', 'province', 'district', 'ward'])->findOrFail($id);
+        return Order::with(['details.product:id,title,slug', 'customer', 'province', 'district', 'ward'])->findOrFail($id);
     }
 
     public function findByCode(string $orderCode)
     {
         return Order::where('order_code', $orderCode)->first();
+    }
+
+    public function cancelByUser(int $id, int $userId, ?string $reason = null)
+    {
+        $order = Order::findOrFail($id);
+
+        if ($order->customer_id !== $userId) {
+            throw new \Exception('Bạn không có quyền huỷ đơn hàng này.');
+        }
+
+        if ($order->status !== 'pending') {
+            throw new \Exception('Chỉ có thể huỷ đơn hàng đang ở trạng thái chờ xử lý.');
+        }
+
+        $order->status = 'cancelled';
+        $order->cancel_reason = $reason;
+        $order->save();
+
+        return $order;
+    }
+
+    public function reorder(int $orderId, int $userId)
+    {
+        $order = Order::with('details')->findOrFail($orderId);
+
+        if ($order->customer_id !== $userId) {
+            throw new \Exception('Bạn không có quyền đặt lại đơn hàng này.');
+        }
+
+        if ($order->details->isEmpty()) {
+            throw new \Exception('Đơn hàng không có sản phẩm để đặt lại.');
+        }
+
+        $added = 0;
+        foreach ($order->details as $detail) {
+            $product = Product::find($detail->product_id);
+            if (!$product) {
+                continue;
+            }
+
+            $variantId = null;
+            if ($detail->variant_id && Variant::whereKey($detail->variant_id)->exists()) {
+                $variantId = $detail->variant_id;
+            }
+
+            $this->cartService->addItem($userId, [
+                'product_id' => $product->id,
+                'variant_id' => $variantId,
+                'qty' => max(1, (int) $detail->quantity),
+            ]);
+            $added++;
+        }
+
+        if ($added === 0) {
+            throw new \Exception('Các sản phẩm trong đơn hàng không còn khả dụng.');
+        }
+
+        return [
+            'added' => $added,
+            'count' => $this->cartService->countItems($userId),
+        ];
     }
 
     public function updatePaymentStatus(int $orderId, string $paymentStatus, ?string $transactionNo = null)
@@ -112,6 +178,19 @@ class OrderService extends BaseService implements OrderServiceInterface
         if ($paymentStatus === 'paid') {
             $order->paid_at = now();
         }
+
+        $order->save();
+
+        return $order;
+    }
+
+    public function updateReceiverInfo(int $orderId, array $data)
+    {
+        $order = Order::findOrFail($orderId);
+
+        $order->billing_full_name = $data['billing_full_name'] ?? $order->billing_full_name;
+        $order->billing_telephone = $data['billing_telephone'] ?? $order->billing_telephone;
+        $order->billing_address = $data['billing_address'] ?? $order->billing_address;
 
         $order->save();
 

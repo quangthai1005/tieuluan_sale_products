@@ -73,6 +73,7 @@ const onFilter = () => {
                             <tr>
                                 <th class="px-5 py-3 text-left font-semibold">Mã đơn</th>
                                 <th class="px-5 py-3 text-left font-semibold">Khách hàng</th>
+                                <th class="px-5 py-3 text-left font-semibold">Người xử lý</th>
                                 <th class="px-5 py-3 text-left font-semibold">Tổng tiền</th>
                                 <th class="px-5 py-3 text-left font-semibold">Trạng thái</th>
                                 <th class="px-5 py-3 text-left font-semibold">Ngày</th>
@@ -82,7 +83,8 @@ const onFilter = () => {
                         <tbody class="divide-y divide-slate-100">
                             <tr v-for="order in orders.data" :key="order.id" class="hover:bg-slate-50">
                                 <td class="px-5 py-3 font-medium text-slate-800">{{ order.order_code }}</td>
-                                <td class="px-5 py-3 text-slate-600">{{ order.user?.name || "—" }}</td>
+                                <td class="px-5 py-3 text-slate-600">{{ order.customer?.name || "—" }}</td>
+                                <td class="px-5 py-3 text-slate-600">{{ order.user?.name || "Chưa xử lý" }}</td>
                                 <td class="px-5 py-3 font-semibold text-slate-800">{{ formatMoney(order.total_amount) }}</td>
                                 <td class="px-5 py-3">
                                     <span
@@ -103,7 +105,7 @@ const onFilter = () => {
                                 </td>
                             </tr>
                             <tr v-if="!orders.data || !orders.data.length">
-                                <td colspan="6" class="px-5 py-10 text-center text-slate-400">
+                                <td colspan="7" class="px-5 py-10 text-center text-slate-400">
                                     <i class="fas fa-inbox text-2xl mb-2 block"></i>
                                     Không có đơn hàng nào
                                 </td>
@@ -118,19 +120,25 @@ const onFilter = () => {
                             <Link
                                 v-if="link.url"
                                 :href="link.url"
-                                v-html="link.label"
                                 class="px-3 py-1.5 text-sm rounded-lg border"
                                 :class="
                                     link.active
                                         ? 'bg-indigo-600 text-white border-indigo-600'
                                         : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
                                 "
-                            />
+                            >
+                                <i v-if="i === 0" class="fas fa-chevron-left"></i>
+                                <i v-else-if="i === orders.links.length - 1" class="fas fa-chevron-right"></i>
+                                <span v-else v-html="link.label"></span>
+                            </Link>
                             <span
                                 v-else
-                                v-html="link.label"
                                 class="px-3 py-1.5 text-sm rounded-lg border border-slate-200 bg-slate-50 text-slate-300"
-                            />
+                            >
+                                <i v-if="i === 0" class="fas fa-chevron-left"></i>
+                                <i v-else-if="i === orders.links.length - 1" class="fas fa-chevron-right"></i>
+                                <span v-else v-html="link.label"></span>
+                            </span>
                         </template>
                     </div>
                 </div>

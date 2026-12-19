@@ -5,20 +5,17 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Utils\InertiaResponseBuilder;
 use App\Http\Utils\LogUtil;
-use App\Services\RoleServiceInterface;
-use App\Services\UserServiceInterface;
+use App\Services\CustomerServiceInterface;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class RegisterController extends Controller
 {
-    protected $userService;
-    protected $roleService;
+    protected $customerService;
 
-    public function __construct(UserServiceInterface $userService, RoleServiceInterface $roleService)
+    public function __construct(CustomerServiceInterface $customerService)
     {
-        $this->userService = $userService;
-        $this->roleService = $roleService;
+        $this->customerService = $customerService;
     }
 
     public function show()
@@ -31,12 +28,12 @@ class RegisterController extends Controller
         try {
             $data = $request->validate([
                 'name' => 'required|string|max:255',
-                'email' => 'required|email|unique:users,email',
+                'email' => 'required|email|unique:customers,email',
                 'password' => 'required|string|min:6|confirmed',
                 'phone' => 'nullable|string|max:20',
             ]);
 
-            $user = $this->userService->create([
+            $customer = $this->customerService->create([
                 'name' => $data['name'],
                 'email' => $data['email'],
                 'password' => $data['password'],
@@ -44,12 +41,7 @@ class RegisterController extends Controller
                 'is_active' => true,
             ]);
 
-            $role = $this->roleService->get([['slug', '=', 'customer']])->first();
-            if ($role) {
-                $user->roles()->attach($role->id);
-            }
-
-            Auth::login($user);
+            Auth::guard('customer')->login($customer);
 
             return redirect()->route('home');
         } catch (\Throwable $th) {

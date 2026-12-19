@@ -20,7 +20,7 @@ class CheckRole
         $user = $request->user();
 
         if (! $user) {
-            return redirect()->route('login');
+            return redirect()->route('admin.login');
         }
 
         if (empty($roles)) {

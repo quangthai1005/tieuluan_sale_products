@@ -12,10 +12,16 @@ use App\Repositories\CartRepositoryInterface;
 use App\Repositories\Contracts\CartRepository;
 use App\Repositories\CategoryRepositoryInterface;
 use App\Repositories\Contracts\CategoryRepository;
+use App\Repositories\ContactRepositoryInterface;
+use App\Repositories\Contracts\ContactRepository;
+use App\Repositories\CustomerRepositoryInterface;
+use App\Repositories\Contracts\CustomerRepository;
 use App\Repositories\DistrictRepositoryInterface;
 use App\Repositories\Contracts\DistrictRepository;
 use App\Repositories\FavoriteProductRepositoryInterface;
 use App\Repositories\Contracts\FavoriteProductRepository;
+use App\Repositories\PasswordResetCodeRepositoryInterface;
+use App\Repositories\Contracts\PasswordResetCodeRepository;
 use App\Repositories\OrderDetailRepositoryInterface;
 use App\Repositories\Contracts\OrderDetailRepository;
 use App\Repositories\OrderRepositoryInterface;
@@ -54,10 +60,16 @@ use App\Services\CartServiceInterface;
 use App\Services\Contracts\CartService;
 use App\Services\CategoryServiceInterface;
 use App\Services\Contracts\CategoryService;
+use App\Services\ContactServiceInterface;
+use App\Services\Contracts\ContactService;
+use App\Services\CustomerServiceInterface;
+use App\Services\Contracts\CustomerService;
 use App\Services\DistrictServiceInterface;
 use App\Services\Contracts\DistrictService;
 use App\Services\FavoriteProductServiceInterface;
 use App\Services\Contracts\FavoriteProductService;
+use App\Services\PasswordResetServiceInterface;
+use App\Services\Contracts\PasswordResetService;
 use App\Services\OrderDetailServiceInterface;
 use App\Services\Contracts\OrderDetailService;
 use App\Services\OrderServiceInterface;
@@ -105,6 +117,9 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
         $this->app->bind(UserServiceInterface::class, UserService::class);
 
+        $this->app->bind(CustomerRepositoryInterface::class, CustomerRepository::class);
+        $this->app->bind(CustomerServiceInterface::class, CustomerService::class);
+
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(RoleServiceInterface::class, RoleService::class);
 
@@ -122,6 +137,9 @@ class RepositoryServiceProvider extends ServiceProvider
 
         $this->app->bind(CategoryRepositoryInterface::class, CategoryRepository::class);
         $this->app->bind(CategoryServiceInterface::class, CategoryService::class);
+
+        $this->app->bind(ContactRepositoryInterface::class, ContactRepository::class);
+        $this->app->bind(ContactServiceInterface::class, ContactService::class);
 
         $this->app->bind(SubCategoryRepositoryInterface::class, SubCategoryRepository::class);
         $this->app->bind(SubCategoryServiceInterface::class, SubCategoryService::class);
@@ -143,6 +161,9 @@ class RepositoryServiceProvider extends ServiceProvider
 
         $this->app->bind(FavoriteProductRepositoryInterface::class, FavoriteProductRepository::class);
         $this->app->bind(FavoriteProductServiceInterface::class, FavoriteProductService::class);
+
+        $this->app->bind(PasswordResetCodeRepositoryInterface::class, PasswordResetCodeRepository::class);
+        $this->app->bind(PasswordResetServiceInterface::class, PasswordResetService::class);
 
         $this->app->bind(CartRepositoryInterface::class, CartRepository::class);
         $this->app->bind(CartServiceInterface::class, CartService::class);
